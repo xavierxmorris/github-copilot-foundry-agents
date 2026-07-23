@@ -11,6 +11,9 @@ Tools let an agent retrieve current data or take action. Choose the lowest-compl
 | Analyze files or run Python | Code Interpreter |
 | Ground from uploaded files | File Search |
 | Query an existing enterprise search index | Azure AI Search |
+| Build a reusable multi-source enterprise knowledge base | Foundry IQ |
+| Query business entities, KPIs, ontologies, or Power BI models | Fabric IQ |
+| Use signed-in-user Microsoft 365 context or actions | Work IQ |
 | Call a documented HTTP API | OpenAPI tool |
 | Share a tool service across agents or teams | MCP |
 | Curate and centrally authenticate multiple tools | Foundry Toolbox |
@@ -67,6 +70,8 @@ Use a non-reserved environment variable such as `TOOLBOX_ENDPOINT`. Do not creat
 
 RAG is usually preferable to fine-tuning when knowledge changes, citations matter, or access must follow enterprise authorization.
 
+Foundry IQ is the managed knowledge-base layer built on Azure AI Search agentic retrieval. Use it when multiple agents should share multi-source knowledge, source selection or query planning is useful, or ingestion and permissions require a managed lifecycle. Use File Search for a small static corpus and direct Azure AI Search when the application needs lower-level retrieval control.
+
 Evaluate retrieval and generation separately:
 
 1. **Ingestion:** Are documents parsed, chunked, classified, and authorized correctly?
@@ -76,6 +81,8 @@ Evaluate retrieval and generation separately:
 5. **Generation:** Is the answer useful, safe, and complete?
 
 Azure AI Search supports classic RAG and agentic retrieval. Current Azure AI Search guidance recommends agentic retrieval for new conversational and complex-query RAG designs when its preview and operational constraints are acceptable.
+
+See [Toolbox and Foundry IQ](04-foundry-iq.md) for the repository's optional grounded path and the distinction between Foundry IQ, Fabric IQ, and Work IQ.
 
 ## Tool safety checklist
 
@@ -89,4 +96,4 @@ Azure AI Search supports classic RAG and agentic retrieval. Current Azure AI Sea
 - Are success and failure represented distinctly?
 - Does the evaluation dataset cover misuse and dependency failures?
 
-Continue to [Evaluate and observe](05-evaluate-observe.md).
+Continue to [Toolbox and Foundry IQ](04-foundry-iq.md), then [Evaluate and observe](05-evaluate-observe.md).

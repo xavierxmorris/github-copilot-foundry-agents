@@ -19,6 +19,7 @@ Identify the user, use case, data, actions, risk, latency, scale, and quality ta
 - Use Responses for conversational agents.
 - Use Invocations only for a documented custom request and response contract.
 - Prefer one agent with tools before multi-agent orchestration.
+- Use a current-documentation toolbox for public Microsoft guidance, Foundry IQ for reusable enterprise document knowledge, Fabric IQ for business semantics and analytics, and Work IQ for signed-in-user Microsoft 365 context.
 
 ## 3. Implement safely
 
@@ -27,6 +28,7 @@ Identify the user, use case, data, actions, risk, latency, scale, and quality ta
 - Keep model-independent logic in pure functions.
 - Use managed identity and least privilege.
 - Allowlist tools. Require approval for side effects.
+- For user-specific knowledge, verify source ACL support and caller identity propagation; a shared agent identity alone is not user trimming.
 - Never commit credentials or fixed customer resource identifiers.
 
 ## 4. Validate locally
@@ -44,14 +46,14 @@ Do not require Azure credentials for unit tests.
 
 ## 5. Evaluate before deployment
 
-Update `evals/seed.jsonl` and `eval.yaml` for changed behavior. Prefer observable behavioral rubrics. Include security and tool-failure cases.
+Update `evals/seed.jsonl` and `eval.intent.yaml` for changed behavior. Prefer observable behavioral rubrics. Include security, tool-failure, citation, missing-knowledge, prompt-injection, and permission-denial cases.
 
 ## 6. Deploy only with explicit intent
 
 Current baseline:
 
 - Python 3.13+
-- Azure Developer CLI 1.25.3+
+- Azure Developer CLI 1.27.1+; repository validation used 1.28.0
 - `azd ext install microsoft.foundry`
 
 Before any deployment, confirm target subscription, environment, project, region, model deployment, capacity, quota, and RBAC. Explain that provisioning, deployment, invocation, and evaluation can create charges.

@@ -25,7 +25,7 @@ azd auth login
 az login
 ```
 
-The current bring-your-own-code quickstart requires azd 1.25.3 or later.
+The released `azure.ai.agents` 1.0.0-beta.6 extension requires azd 1.27.1 or later. This repository was validated with azd 1.28.0.
 
 ## 3. Review `azure.yaml`
 
@@ -42,9 +42,7 @@ The sample uses direct code deployment:
 ```yaml
 codeConfiguration:
   runtime: python_3_13
-  entryPoint:
-    - python
-    - main.py
+  entryPoint: main.py
   dependencyResolution: remote_build
 ```
 
@@ -111,28 +109,36 @@ azd ai agent invoke "Recommend a Foundry pattern for enterprise knowledge."
 
 If the agent is not active or invocation fails, inspect status and logs before retrying. Do not create repeated billable calls while the deployment is still warming.
 
+### Current diagnostic mismatch
+
+On 23 July 2026, `azd` 1.28.0 with `azure.ai.agents` 1.0.0-beta.6 successfully detected this Python code project, installed its dependencies, started `python main.py`, and returned `200 {"status":"healthy"}` from `/readiness`.
+
+The same extension's `azd ai agent doctor` command still reported that the deprecated per-service `agent.yaml` was missing. Do not add a legacy `agent.yaml` only to satisfy that diagnostic. Treat the generated `azure.yaml`, successful local run, and current source-code deployment documentation as authoritative while this preview diagnostic is inconsistent.
+
 ## 9. Evaluate
 
-The checked-in `eval.yaml` is portable local intent. On a new Foundry project, first register the local dataset and evaluator references by generating a runnable project-specific recipe:
+The checked-in `eval.intent.yaml` is portable local intent, deliberately named so `azd ai agent eval run` cannot mistake it for a registered recipe. On a new Foundry project, register the local dataset and evaluator references once:
 
 ```powershell
 azd ai agent eval generate `
   --dataset .\evals\seed.jsonl `
-  --gen-instruction "Advise teams on Microsoft Foundry agent architecture and operations." `
+  --gen-instruction "Help platform teams design and govern GitHub Copilot-built agents on Microsoft Foundry." `
   --evaluator builtin.task_adherence `
   --evaluator builtin.relevance `
   --eval-model $env:AZURE_AI_MODEL_DEPLOYMENT_NAME `
-  --out-file eval.generated.yaml `
+  --out-file eval.yaml `
   --no-prompt
 
-azd ai agent eval run --config eval.generated.yaml --no-prompt
+azd ai agent eval run --config eval.yaml --no-prompt
 ```
 
-For generated coverage after deployment:
+The extension writes the recipe under `src/foundry-advisor/eval.yaml`. Review its registered dataset and evaluator versions, add the registered behavioral evaluator when required, and commit the stable recipe before enabling the workflow's evaluation option. Do not regenerate it on every deployment.
+
+For broader generated coverage after deployment:
 
 ```powershell
 azd ai agent eval generate `
-  --gen-instruction "Advise teams on Microsoft Foundry agent architecture and operations." `
+  --gen-instruction "Help platform teams design and govern GitHub Copilot-built agents on Microsoft Foundry." `
   --no-wait `
   --no-prompt
 ```

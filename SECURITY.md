@@ -12,6 +12,8 @@ Report vulnerabilities through GitHub private vulnerability reporting when it is
 - Secrets and resource-specific values belong in Azure Developer CLI environments, GitHub environments, or a secret store, never tracked files.
 - Side-effecting tools require explicit approval, least privilege, idempotency, and audit logging.
 - MCP servers and agent skills are executable trust boundaries. Review their instructions, code, tool allowlists, authentication, and data handling before use.
+- Foundry IQ permission-aware claims require supported source ACLs and caller identity propagation; a shared agent identity is not end-user authorization.
+- Fabric IQ and Work IQ integrations require a separate review of user consent, compliance boundaries, tenant governance, and applicable service terms.
 
 ## Supported versions
 

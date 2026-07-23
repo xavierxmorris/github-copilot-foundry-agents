@@ -9,7 +9,7 @@ Reviewed: **23 July 2026**
 | Python | 3.13+ | `python --version` |
 | Git | Current supported release | `git --version` |
 | Azure CLI | Current release | `az version` |
-| Azure Developer CLI | 1.25.3+ for the current bring-your-own-code quickstart | `azd version` |
+| Azure Developer CLI | 1.27.1+ required by the released agent extension; 1.28.0 is the latest stable verified on 23 Jul 2026 | `azd version` |
 | Foundry azd extensions | `microsoft.foundry` meta-package | `azd ext install microsoft.foundry` |
 | GitHub CLI | Optional; 2.90+ for preview `gh skill` commands | `gh --version` |
 

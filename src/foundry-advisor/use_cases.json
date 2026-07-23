@@ -1,5 +1,15 @@
 [
   {
+    "id": "developer-enablement",
+    "aliases": ["platform-engineering", "internal-developer-platform", "engineering-assistant"],
+    "summary": "Help engineering teams find current product guidance, apply internal standards, and produce auditable go, conditional-go, or no-go readiness decisions.",
+    "starting_point": "Hosted Responses agent with deterministic architecture tools and an optional Foundry Toolbox for current public and private knowledge.",
+    "recommended_protocol": "responses",
+    "tools": ["production readiness assessment", "Microsoft Learn MCP", "web search", "Foundry IQ", "function calling"],
+    "evaluators": ["task adherence", "citation quality", "groundedness", "policy compliance", "indirect attack"],
+    "production_notes": "Keep development-time GitHub Copilot permissions separate from runtime agent permissions, cite authoritative sources, and refuse to invent internal policy."
+  },
+  {
     "id": "customer-support",
     "aliases": ["support", "service-desk", "help-desk"],
     "summary": "Answer customer questions, retrieve account or product context, and escalate risky actions.",
@@ -13,11 +23,31 @@
     "id": "enterprise-knowledge",
     "aliases": ["rag", "knowledge", "knowledge-assistant"],
     "summary": "Ground answers in governed enterprise documents and data sources.",
-    "starting_point": "Prompt agent or hosted agent with Azure AI Search, file search, or a Foundry Toolbox.",
+    "starting_point": "Use Foundry IQ for reusable multi-source knowledge; use File Search for a small static corpus.",
     "recommended_protocol": "responses",
-    "tools": ["Azure AI Search", "file search", "MCP", "Foundry Toolbox"],
+    "tools": ["Foundry IQ", "Azure AI Search", "file search", "Foundry Toolbox"],
     "evaluators": ["groundedness", "retrieval", "relevance", "citation quality"],
-    "production_notes": "Apply document-level authorization and evaluate retrieval separately from generation."
+    "production_notes": "A shared agent identity does not provide user-specific trimming. This repository's hosted Toolbox path supports a shared corpus only; use a caller-aware API path for ACL-aware per-user retrieval."
+  },
+  {
+    "id": "business-analytics",
+    "aliases": ["fabric-iq", "power-bi", "ontology", "kpi-assistant"],
+    "summary": "Answer questions about business entities, KPIs, relationships, and analytical or operational data in Microsoft Fabric.",
+    "starting_point": "Connect a Foundry agent to Fabric IQ when the source of truth is an ontology, Power BI semantic model, or Fabric data agent.",
+    "recommended_protocol": "responses",
+    "tools": ["Fabric IQ", "Foundry Toolbox"],
+    "evaluators": ["semantic correctness", "numeric correctness", "task adherence", "authorization"],
+    "production_notes": "Fabric IQ is not a document RAG replacement; preserve signed-in user permissions, verify Fabric licensing and tenant consent, and validate business definitions against the semantic model."
+  },
+  {
+    "id": "workplace-productivity",
+    "aliases": ["work-iq", "microsoft-365", "m365-assistant"],
+    "summary": "Reason over and act on user-scoped Microsoft 365 mail, calendar, files, people, chats, and sites.",
+    "starting_point": "Connect a Foundry agent through the Work IQ preview integration when the task depends on live work context or Microsoft 365 actions.",
+    "recommended_protocol": "responses",
+    "tools": ["Work IQ", "Foundry Toolbox"],
+    "evaluators": ["task completion", "authorization", "approval", "privacy", "tool call accuracy"],
+    "production_notes": "Every request must run in the signed-in user's context; require approval for writes and review compliance-boundary implications. Current Foundry integration docs require a Microsoft 365 Copilot license per caller even though the core Work IQ API overview describes usage-based access, so verify the selected path."
   },
   {
     "id": "action-automation",

@@ -15,8 +15,11 @@ venv/
 # Foundry-generated local artifacts
 .foundry/results/
 .foundry/datasets/*/
+eval.yaml
+!src/foundry-advisor/eval.yaml
 eval.generated.yaml
 eval.ci.yaml
+eval-results.json
 
 # Editors and operating systems
 .idea/

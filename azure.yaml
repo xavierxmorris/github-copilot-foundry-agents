@@ -1,8 +1,9 @@
 # yaml-language-server: $schema=https://raw.githubusercontent.com/Azure/azure-dev/main/schemas/v1.0/azure.yaml.json
 
 requiredVersions:
+  azd: ">=1.27.1"
   extensions:
-    azure.ai.agents: ">=1.0.0-beta.4"
+    azure.ai.agents: ">=1.0.0-beta.6"
 
 name: github-copilot-foundry-agents
 
@@ -25,18 +26,16 @@ services:
     language: python
     codeConfiguration:
       runtime: python_3_13
-      entryPoint:
-        - python
-        - main.py
+      entryPoint: main.py
       dependencyResolution: remote_build
     uses:
       - ai-project
     kind: hosted
     name: foundry-advisor
-    displayName: Foundry Solution Advisor
+    displayName: Engineering Enablement Advisor
     description: >
-      A reference hosted agent that recommends Microsoft Foundry agent patterns,
-      tools, evaluation approaches, and production-readiness practices.
+      A reference hosted agent that helps platform teams design, ground, evaluate,
+      and operate GitHub Copilot-built agents on Microsoft Foundry.
     metadata:
       tags:
         - GitHub Copilot
@@ -44,6 +43,8 @@ services:
         - Agent Framework
         - Responses Protocol
         - Function Tools
+        - Foundry Toolbox
+        - Foundry IQ
     protocols:
       - protocol: responses
         version: 2.0.0

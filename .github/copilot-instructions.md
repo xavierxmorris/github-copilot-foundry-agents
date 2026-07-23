@@ -6,10 +6,10 @@ This is a Python 3.13 learning repository and working reference for using GitHub
 
 ## Layout
 
-- `src/foundry-advisor/`: hosted-agent source, read-only function tools, and runtime dependencies.
+- `src/foundry-advisor/`: hosted-agent source, read-only function tools, optional toolbox definition, and runtime dependencies.
 - `tests/`: deterministic unit tests for tool logic; tests must not call Azure or a model.
 - `azure.yaml`: unified azd and hosted-agent configuration.
-- `eval.yaml` and `evals/`: local evaluation intent and seed cases.
+- `eval.intent.yaml` and `evals/`: portable evaluation intent and seed cases; generated runnable recipes use a different filename.
 - `docs/`: progressive workshop and current official-source register.
 - `.github/agents/`, `.github/prompts/`, `.github/skills/`: reusable Copilot customizations.
 - `scripts/validate_repo.py`: structural and configuration validation.
@@ -37,10 +37,12 @@ On Linux or macOS, use `.venv/bin/` instead of `.venv\Scripts\`.
 - Use `DefaultAzureCredential` for local development and hosted managed identity. Never use API keys in source.
 - Keep state-changing tools out of the sample. If one is added, it must use approval, least privilege, idempotency, and audit logging.
 - Do not add a second agent until one agent with tools is demonstrably insufficient.
+- Treat Foundry IQ, Fabric IQ, and Work IQ as separate workloads. Foundry IQ is the optional internal-document knowledge path for this repository.
+- Do not claim user-specific trimming unless source permissions and caller identity propagation are explicitly configured and tested.
 
 ## Foundry conventions
 
-- Current baseline: Python 3.13+, Azure Developer CLI 1.25.3+, `microsoft.foundry` azd extension.
+- Current baseline: Python 3.13+, Azure Developer CLI 1.27.1+ (validated with 1.28.0), `microsoft.foundry` azd extension.
 - Treat standalone `agent.yaml` and `agent.manifest.yaml` as legacy; keep hosted-agent configuration in `azure.yaml`.
 - Prefer direct code deployment (`codeConfiguration`) over Docker unless system packages or custom images are required.
 - Prefer Responses for conversational agents. Use Invocations only for a documented custom request and response contract.

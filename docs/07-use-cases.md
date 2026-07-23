@@ -6,8 +6,11 @@ Use cases should drive agent type, protocol, tools, evaluators, and operational 
 
 | Use case | Starting point | Tools | Primary evaluation |
 |---|---|---|---|
+| Engineering enablement | Hosted Responses agent with deterministic planning tools; add knowledge only when needed | Microsoft Learn MCP, web search, Foundry IQ, functions | Task adherence, citations, groundedness, policy compliance |
 | Customer support | Prompt agent with managed tools; hosted when custom logic is required | File Search, Azure AI Search, functions, MCP | Task adherence, relevance, groundedness, indirect attack |
-| Enterprise knowledge | Prompt or hosted Responses agent | Azure AI Search, File Search, Toolbox | Retrieval, groundedness, citation quality |
+| Enterprise knowledge | Foundry IQ for reusable multi-source knowledge; File Search for small static corpora | Foundry IQ, Azure AI Search, File Search, Toolbox | Retrieval, groundedness, citation quality, authorization |
+| Business analytics | Foundry agent connected to Fabric IQ | Ontology, Power BI semantic model, Fabric data agent | Semantic correctness, numeric correctness, authorization |
+| Workplace productivity | Foundry agent connected to Work IQ | Microsoft 365 context and tools | Task completion, authorization, approval, privacy |
 | Action automation | Hosted Responses agent | Typed functions, OpenAPI, MCP, Toolbox | Tool-call accuracy, task completion, approval |
 | Data analysis | Prompt agent with Code Interpreter; hosted for custom libraries | Code Interpreter, files, functions | Numeric correctness, task adherence, safety |
 | Real-time research | Prompt or hosted Responses agent | Web search, MCP | Citation quality, relevance, sourced behavior |
@@ -26,6 +29,18 @@ Before selecting a pattern:
 5. Which actions are irreversible?
 6. What quality, safety, latency, and cost thresholds define success?
 7. Who owns incidents and rollback?
+
+## Golden path: engineering enablement
+
+The repository's single runnable agent is intentionally not a generic chatbot. It represents a platform-engineering service that:
+
+1. Uses deterministic tools to choose agent, protocol, knowledge, and delivery patterns.
+2. Produces a go, conditional-go, or no-go readiness decision with an auditable list of missing controls.
+3. Uses a Foundry Toolbox for current Microsoft Learn and public web sources when configured.
+4. Uses Foundry IQ for approved internal engineering standards and runbooks when configured.
+5. Returns citations for grounded claims and states when an answer isn't grounded.
+6. Keeps GitHub Copilot's development permissions separate from the deployed agent identity.
+7. Evaluates architecture quality, retrieval, citations, policy compliance, and prompt injection.
 
 ## Avoid premature complexity
 

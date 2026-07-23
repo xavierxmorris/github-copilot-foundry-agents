@@ -1,0 +1,13 @@
+# Create once with:
+#   azd ai toolbox create engineering-knowledge --from-file ./src/foundry-advisor/toolbox.yaml
+# Then set TOOLBOX_ENDPOINT to the versioned endpoint returned by the command.
+description: Current public engineering knowledge for the enablement advisor
+tools:
+  - type: web_search
+    name: web_search
+    require_approval: "never"
+  - type: mcp
+    name: microsoft_learn
+    server_label: microsoft_learn
+    server_url: "https://learn.microsoft.com/api/mcp"
+    require_approval: "never"

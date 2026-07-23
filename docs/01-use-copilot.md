@@ -35,6 +35,8 @@ Prompt files in `.github/prompts` are public preview and currently available in 
 This repository provides:
 
 - `/design-foundry-agent`
+- `/design-knowledge-layer`
+- `/assess-production-readiness`
 - `/add-foundry-tool`
 - `/prepare-foundry-deployment`
 - `/create-foundry-evaluation`
@@ -76,10 +78,11 @@ Copilot cloud agent and code review currently support MCP tools, not MCP resourc
 ## Effective task pattern
 
 1. Use `/design-foundry-agent` or `foundry-architect`.
-2. Review the assumptions and non-goals.
-3. Select `foundry-builder` for the smallest implementation.
-4. Select `foundry-evaluator` for behavioral coverage.
-5. Use `/prepare-foundry-deployment` before any Azure change.
-6. Review and own all generated code, permissions, and deployment output.
+2. Use `/design-knowledge-layer` when the task involves enterprise documents, analytics, or Microsoft 365 context.
+3. Review the assumptions and non-goals.
+4. Select `foundry-builder` for the smallest implementation.
+5. Select `foundry-evaluator` for behavioral coverage.
+6. Use `/prepare-foundry-deployment` before any Azure change.
+7. Review and own all generated code, permissions, and deployment output.
 
 Continue to [Build the reference agent](02-build-agent.md).

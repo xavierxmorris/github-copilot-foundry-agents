@@ -17,9 +17,10 @@ Return:
 
 1. Prompt agent versus hosted agent decision.
 2. Responses versus Invocations decision.
-3. Minimal architecture and tool choices.
-4. Identity, RBAC, approval, data, and network boundaries.
-5. Evaluation dataset outline and deployment gates.
-6. Incremental implementation plan with explicit non-goals.
+3. Knowledge-layer decision: File Search, documentation toolbox, Foundry IQ, Fabric IQ, Work IQ, or none.
+4. Minimal architecture and tool choices.
+5. Identity, user permission trimming, RBAC, approval, data, and network boundaries.
+6. Evaluation dataset outline and deployment gates.
+7. Incremental implementation plan with explicit non-goals.
 
 Do not edit files or deploy resources.

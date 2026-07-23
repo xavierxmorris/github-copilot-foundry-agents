@@ -42,17 +42,27 @@ Use layered controls:
 
 Guardrails do not replace authentication, authorization, validation, or human approval.
 
+## Knowledge and IQ boundaries
+
+- A shared agent managed identity grants service-level access; it does not automatically trim results to the current user.
+- Foundry IQ user-specific results require supported knowledge-source permissions plus explicit ACL synchronization or source-native enforcement and caller identity propagation.
+- Fabric IQ and Work IQ integrations are preview and can process data outside the Azure compliance boundary under their applicable service terms.
+- Retrieved documents and MCP output are untrusted input. Apply prompt-injection defenses and evaluate hostile content embedded in sources.
+
 ## GitHub Actions deployment
 
 The transparent example in `.github/workflows/deploy-foundry.yml`:
 
 - Runs only through `workflow_dispatch`.
-- Uses a protected GitHub environment.
+- Targets only `dev` or `staging`; it deliberately does not implement production promotion.
+- References a named GitHub environment; administrators must configure its protection rules.
 - Requests `id-token: write` and `contents: read`.
 - Authenticates azd with a federated credential.
 - Installs `microsoft.foundry`.
 - Runs repository validation before `azd up`.
 - Makes smoke invocation and evaluation explicit opt-ins.
+- Requires a committed, project-registered recipe under `src/foundry-advisor/`.
+- Names the evaluation run uniquely, exports that exact run's result counts, and fails the job when any configured criterion fails or errors.
 
 Configure environment variables:
 
@@ -62,8 +72,11 @@ Configure environment variables:
 - `AZURE_ENV_NAME`
 - `AZURE_LOCATION`
 - `AZURE_AI_MODEL_DEPLOYMENT_NAME`
+- `TOOLBOX_ENDPOINT` when the optional toolbox mapping is enabled in `azure.yaml`
 
-These identifiers are not passwords, but environment scoping and protection still matter. Use GitHub environment reviewers for production.
+These identifiers are not passwords, but environment scoping and protection still matter. The workflow only references a named environment; repository administrators must create it and configure reviewers, deployment branches, and environment-scoped OIDC trust. This public repository does not assume those controls already exist.
+
+Create a separate production promotion workflow only after you can identify and promote the exact agent version that passed staging smoke tests and evaluation. Do not copy this workflow and relabel the environment as production.
 
 The supported bootstrap is:
 

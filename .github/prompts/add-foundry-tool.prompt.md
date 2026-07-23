@@ -3,7 +3,7 @@ agent: "agent"
 description: "Add a safe, typed tool to the reference Foundry hosted agent"
 ---
 
-Add this capability to the Foundry Advisor:
+Add this capability to the Engineering Enablement Advisor:
 
 ${input:capability:Describe the data or action the tool provides}
 
@@ -14,6 +14,8 @@ Before editing, decide whether the capability should be:
 - an OpenAPI tool,
 - an MCP server, or
 - a Foundry Toolbox entry.
+
+If the request is for knowledge or context, first decide whether it belongs in File Search, Foundry IQ, Fabric IQ, Work IQ, or a current-documentation toolbox.
 
 Prefer the least complex option. For local tools:
 

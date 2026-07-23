@@ -10,7 +10,6 @@ on:
         options:
           - dev
           - staging
-          - production
         default: dev
       run_smoke_test:
         description: Invoke the deployed agent once after deployment
@@ -18,10 +17,15 @@ on:
         type: boolean
         default: false
       run_evaluation:
-        description: Run the checked-in eval.yaml after deployment
+        description: Run a committed, project-registered evaluation recipe after deployment
         required: true
         type: boolean
         default: false
+      eval_config:
+        description: Recipe filename under src/foundry-advisor
+        required: true
+        type: string
+        default: eval.yaml
 
 permissions:
   contents: read
@@ -43,6 +47,8 @@ jobs:
       AZURE_ENV_NAME: ${{ vars.AZURE_ENV_NAME }}
       AZURE_LOCATION: ${{ vars.AZURE_LOCATION }}
       AZURE_AI_MODEL_DEPLOYMENT_NAME: ${{ vars.AZURE_AI_MODEL_DEPLOYMENT_NAME }}
+      TOOLBOX_ENDPOINT: ${{ vars.TOOLBOX_ENDPOINT }}
+      EVAL_CONFIG: ${{ inputs.eval_config }}
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -86,18 +92,24 @@ jobs:
 
       - name: Smoke test
         if: inputs.run_smoke_test
-        run: azd ai agent invoke "Recommend a Foundry pattern for a grounded support assistant." --no-prompt --output raw
+        run: azd ai agent invoke "Design an engineering standards assistant with permission-aware grounding." --no-prompt --output raw
 
       - name: Run evaluation
         if: inputs.run_evaluation
         shell: bash
         run: |
-          azd ai agent eval generate \
-            --dataset ./evals/seed.jsonl \
-            --gen-instruction "Advise teams on Microsoft Foundry agent architecture and operations." \
-            --evaluator builtin.task_adherence \
-            --evaluator builtin.relevance \
-            --eval-model "$AZURE_AI_MODEL_DEPLOYMENT_NAME" \
-            --out-file eval.ci.yaml \
+          test -f "src/foundry-advisor/$EVAL_CONFIG" || {
+            echo "Commit a stable generated recipe at src/foundry-advisor/$EVAL_CONFIG." >&2
+            exit 1
+          }
+          run_name="github-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+          azd ai agent eval run \
+            --config "$EVAL_CONFIG" \
+            --name "$run_name" \
             --no-prompt
-          azd ai agent eval run --config eval.ci.yaml --no-prompt
+          azd ai agent eval show --out-file eval-results.json --no-prompt
+          python scripts/check_eval_results.py eval-results.json \
+            --run-name "$run_name" \
+            --min-pass-rate 1.0 \
+            --max-failed 0 \
+            --max-errored 0

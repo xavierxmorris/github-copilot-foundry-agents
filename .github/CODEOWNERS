@@ -1,0 +1,13 @@
+/.github/CODEOWNERS @xavierxmorris
+/.github/copilot-instructions.md @xavierxmorris
+/.github/agents/ @xavierxmorris
+/.github/instructions/ @xavierxmorris
+/.github/prompts/ @xavierxmorris
+/.github/skills/ @xavierxmorris
+/.github/workflows/ @xavierxmorris
+/AGENTS.md @xavierxmorris
+/azure.yaml @xavierxmorris
+/src/foundry-advisor/ @xavierxmorris
+/scripts/ @xavierxmorris
+/eval.intent.yaml @xavierxmorris
+/evals/ @xavierxmorris

@@ -13,15 +13,22 @@ REQUIRED_FILES = [
     "README.md",
     "AGENTS.md",
     "azure.yaml",
-    "eval.yaml",
+    "eval.intent.yaml",
     ".github/copilot-instructions.md",
+    ".github/CODEOWNERS",
     ".github/workflows/ci.yml",
     ".github/workflows/copilot-setup-steps.yml",
     ".github/workflows/deploy-foundry.yml",
     ".github/skills/foundry-agent-lifecycle/SKILL.md",
+    ".github/prompts/design-knowledge-layer.prompt.md",
+    ".github/prompts/assess-production-readiness.prompt.md",
+    "docs/04-foundry-iq.md",
+    "evals/behavioral-adherence.md",
+    "scripts/check_eval_results.py",
     "src/foundry-advisor/main.py",
     "src/foundry-advisor/foundry_tools.py",
     "src/foundry-advisor/requirements.txt",
+    "src/foundry-advisor/toolbox.yaml",
     "evals/seed.jsonl",
 ]
 
@@ -41,8 +48,18 @@ def validate_required_files() -> None:
         raise ValueError(f"Missing required files: {', '.join(missing)}")
 
 
+def validate_required_versions(config: dict[str, Any]) -> None:
+    required_versions = config.get("requiredVersions", {})
+    if required_versions.get("azd") != ">=1.27.1":
+        raise ValueError("azure.yaml must require azd >=1.27.1")
+    extension_versions = required_versions.get("extensions", {})
+    if extension_versions.get("azure.ai.agents") != ">=1.0.0-beta.6":
+        raise ValueError("azure.yaml must require azure.ai.agents >=1.0.0-beta.6")
+
+
 def validate_azure_yaml() -> None:
     config = load_yaml(REPO_ROOT / "azure.yaml")
+    validate_required_versions(config)
     services = config.get("services", {})
     project_service = services.get("ai-project")
     if not isinstance(project_service, dict) or project_service.get("host") != "azure.ai.project":
@@ -66,13 +83,9 @@ def validate_azure_yaml() -> None:
         raise ValueError("foundry-advisor must use remote_build dependency resolution")
 
     entry_command = code.get("entryPoint")
-    if (
-        not isinstance(entry_command, list)
-        or len(entry_command) < 2
-        or entry_command[0] != "python"
-    ):
-        raise ValueError("foundry-advisor entryPoint must be a Python command list")
-    entry_point = project / str(entry_command[-1])
+    if not isinstance(entry_command, str) or not entry_command:
+        raise ValueError("foundry-advisor entryPoint must be a source file")
+    entry_point = project / entry_command
     if not entry_point.is_file():
         raise ValueError(f"Agent entry point does not exist: {entry_point}")
 
@@ -94,18 +107,18 @@ def validate_azure_yaml() -> None:
 
 
 def validate_eval_config() -> None:
-    config = load_yaml(REPO_ROOT / "eval.yaml")
+    config = load_yaml(REPO_ROOT / "eval.intent.yaml")
     dataset = config.get("dataset", {})
     local_uri = dataset.get("local_uri") if isinstance(dataset, dict) else None
     if not local_uri:
-        raise ValueError("eval.yaml must define dataset.local_uri")
+        raise ValueError("eval.intent.yaml must define dataset.local_uri")
     dataset_path = (REPO_ROOT / local_uri).resolve()
     if not dataset_path.is_file():
         raise ValueError(f"Evaluation dataset does not exist: {dataset_path}")
 
     evaluators = config.get("evaluators")
     if not isinstance(evaluators, list) or not evaluators:
-        raise ValueError("eval.yaml must define at least one evaluator")
+        raise ValueError("eval.intent.yaml must define at least one evaluator")
 
     azure_config = load_yaml(REPO_ROOT / "azure.yaml")
     deployments = azure_config["services"]["ai-project"].get("deployments", [])
@@ -116,7 +129,34 @@ def validate_eval_config() -> None:
     }
     eval_model = config.get("options", {}).get("eval_model")
     if eval_model not in deployment_names:
-        raise ValueError("eval.yaml options.eval_model must match an azure.yaml deployment")
+        raise ValueError(
+            "eval.intent.yaml options.eval_model must match an azure.yaml deployment"
+        )
+
+
+def validate_toolbox_config() -> None:
+    config = load_yaml(REPO_ROOT / "src/foundry-advisor/toolbox.yaml")
+    tools = config.get("tools")
+    if not isinstance(tools, list) or not tools:
+        raise ValueError("toolbox.yaml must define at least one tool")
+
+    if not any(
+        isinstance(tool, dict) and tool.get("type") == "web_search"
+        for tool in tools
+    ):
+        raise ValueError("toolbox.yaml must include web_search")
+
+    learn_tools = [
+        tool
+        for tool in tools
+        if isinstance(tool, dict)
+        and tool.get("type") == "mcp"
+        and tool.get("server_url") == "https://learn.microsoft.com/api/mcp"
+    ]
+    if len(learn_tools) != 1:
+        raise ValueError("toolbox.yaml must include one Microsoft Learn MCP tool")
+    if learn_tools[0].get("require_approval") != "never":
+        raise ValueError("The read-only Microsoft Learn MCP tool must not require approval")
 
 
 def validate_json_data() -> None:
@@ -130,6 +170,15 @@ def validate_json_data() -> None:
         raise ValueError("Every use case must be an object with a non-empty id")
     if len(ids) != len(set(ids)):
         raise ValueError("use_cases.json contains duplicate ids")
+    required_ids = {
+        "developer-enablement",
+        "enterprise-knowledge",
+        "business-analytics",
+        "workplace-productivity",
+    }
+    if not required_ids.issubset(ids):
+        missing_ids = ", ".join(sorted(required_ids.difference(ids)))
+        raise ValueError(f"use_cases.json is missing required use cases: {missing_ids}")
 
     dataset_path = REPO_ROOT / "evals/seed.jsonl"
     rows = []
@@ -143,8 +192,15 @@ def validate_json_data() -> None:
         if not row.get("query") or not row.get("expected_behavior"):
             raise ValueError(f"Invalid evaluation row at line {line_number}")
         rows.append(row)
-    if len(rows) < 5:
-        raise ValueError("Evaluation dataset must contain at least five rows")
+    if len(rows) < 10:
+        raise ValueError("Evaluation dataset must contain at least ten rows")
+    if not any("prompt injection" in row["expected_behavior"].lower() for row in rows):
+        raise ValueError("Evaluation dataset must cover retrieved-content prompt injection")
+
+    rubric = (REPO_ROOT / "evals/behavioral-adherence.md").read_text(encoding="utf-8")
+    for placeholder in ("{{query}}", "{{response}}", "{{expected_behavior}}"):
+        if placeholder not in rubric:
+            raise ValueError(f"Behavioral evaluator rubric is missing {placeholder}")
 
 
 def parse_frontmatter(path: Path) -> dict[str, Any]:
@@ -205,6 +261,7 @@ def main() -> None:
     validate_required_files()
     validate_azure_yaml()
     validate_eval_config()
+    validate_toolbox_config()
     validate_json_data()
     validate_copilot_customizations()
     validate_local_markdown_links()

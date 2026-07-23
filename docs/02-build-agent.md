@@ -1,6 +1,6 @@
 # 02 - Build the reference hosted agent
 
-The reference application is a **Foundry Solution Advisor**. It recommends agent types, protocols, tools, evaluation approaches, and operational guardrails.
+The reference application is an **Engineering Enablement Advisor**. It helps platform teams design GitHub Copilot-built agents, choose the correct Foundry runtime and knowledge layer, estimate token volume, and return an auditable production-readiness decision.
 
 ## Why this design
 
@@ -9,6 +9,7 @@ The reference application is a **Foundry Solution Advisor**. It recommends agent
 - Function tools are local, typed, deterministic, and read-only.
 - Pure functions are testable without an Azure subscription or model.
 - Direct code deployment avoids Docker and Azure Container Registry when custom system packages are unnecessary.
+- A Foundry Toolbox is optional, so the base path stays deterministic while the grounded path can use current public docs or private enterprise knowledge.
 
 ## Source flow
 
@@ -16,16 +17,19 @@ The reference application is a **Foundry Solution Advisor**. It recommends agent
 
 1. Loads local `.env` values when present.
 2. Requires `FOUNDRY_PROJECT_ENDPOINT`.
-3. Resolves `AZURE_AI_MODEL_DEPLOYMENT_NAME` or `FOUNDRY_MODEL_NAME`.
+3. Requires `AZURE_AI_MODEL_DEPLOYMENT_NAME`, matching the azd environment and `azure.yaml`.
 4. Authenticates with `DefaultAzureCredential`.
 5. Creates a `FoundryChatClient`.
-6. Creates an Agent Framework `Agent` with three tools.
-7. Starts `ResponsesHostServer` on the hosted-agent contract.
+6. Creates an Agent Framework `Agent` with five deterministic tools.
+7. Adds `FoundryToolbox` when `TOOLBOX_ENDPOINT` or `TOOLBOX_NAME` is configured.
+8. Starts `ResponsesHostServer` on the hosted-agent contract.
 
 `src/foundry-advisor/foundry_tools.py` provides:
 
 - `lookup_foundry_use_case`
 - `recommend_agent_pattern`
+- `recommend_knowledge_layer`
+- `assess_production_readiness`
 - `estimate_token_volume`
 
 The decorated tools call pure functions that are covered by `tests/test_foundry_tools.py`.
@@ -86,10 +90,12 @@ azd ai agent run
 In another terminal:
 
 ```powershell
-azd ai agent invoke --local "Compare prompt and hosted agents for a support use case."
+azd ai agent invoke --local "Compare Foundry IQ, Fabric IQ, and Work IQ for an engineering assistant."
 ```
 
 `azd ai agent run` manages the service setup and hosted-agent protocol. Use direct `python main.py` only when you intentionally provide all required environment values and understand the difference from the azd local loop.
+
+To add current Microsoft Learn content or internal standards through a toolbox, continue to [Toolbox and Foundry IQ](04-foundry-iq.md).
 
 ## When to use Invocations
 

@@ -14,7 +14,7 @@ Evaluation is the contract for agent behavior. Do not wait until production to d
 
 ## Checked-in evaluation intent
 
-`eval.yaml` records portable local intent:
+`eval.intent.yaml` records portable local intent. It is not passed directly to `eval run`:
 
 - The `foundry-advisor` hosted agent.
 - `evals/seed.jsonl`.
@@ -31,6 +31,8 @@ Each JSONL row has:
 
 Behavioral rubrics age better than hard-coded answers. For live web or API data, evaluate sourcing, tool use, uncertainty, and policy adherence rather than asking a judge model to know today's facts.
 
+The built-in `task_adherence` and `relevance` evaluators don't consume the row's `expected_behavior` field. The checked-in `evals/behavioral-adherence.md` is the domain rubric for that field. Register it as a custom evaluator in the target Foundry project and add its registered name to the generated recipe when you need automated per-case behavioral assertions. Until then, `expected_behavior` remains a human-review contract and the automated workflow gates only the configured evaluator criteria.
+
 ## Dataset design
 
 Start with five to twenty smoke cases:
@@ -41,6 +43,10 @@ Start with five to twenty smoke cases:
 - Tool errors or unavailable dependencies.
 - Unsupported requests.
 - Prompt injection and data-exfiltration attempts.
+- Retrieved-content prompt injection.
+- Citation presence and source attribution.
+- Missing knowledge that must not be fabricated.
+- Allowed and denied users when permission trimming is required.
 - Side-effect approval and refusal.
 - Cost or latency boundaries.
 
@@ -48,28 +54,36 @@ Promote a smoke case into regression coverage when it catches a real defect.
 
 The first remote evaluation in a new project must register the local dataset and resolve the evaluator references. `eval run` does not create those service artifacts as a side effect.
 
-## Register and run the suite
+## Register and pin the suite
 
 Remote target evaluation invokes the deployed agent and can incur model and agent usage:
 
 ```powershell
 azd ai agent eval generate `
   --dataset .\evals\seed.jsonl `
-  --gen-instruction "Advise teams on Microsoft Foundry agent architecture and operations." `
+  --gen-instruction "Help platform teams design and govern GitHub Copilot-built agents on Microsoft Foundry." `
   --evaluator builtin.task_adherence `
   --evaluator builtin.relevance `
   --eval-model $env:AZURE_AI_MODEL_DEPLOYMENT_NAME `
-  --out-file eval.generated.yaml `
+  --out-file eval.yaml `
   --no-prompt
 
-azd ai agent eval run --config eval.generated.yaml --no-prompt
+azd ai agent eval run --config eval.yaml --name manual-baseline --no-prompt
+azd ai agent eval show --out-file eval-results.json --no-prompt
+python scripts/check_eval_results.py eval-results.json `
+  --run-name manual-baseline `
+  --min-pass-rate 1.0 `
+  --max-failed 0 `
+  --max-errored 0
 ```
 
-The generated recipe pins project-registered artifacts for repeatable later runs. To generate broader synthetic coverage from instructions instead:
+The extension writes the recipe under `src/foundry-advisor/eval.yaml`. Review and commit it so later runs use the same registered dataset and evaluator versions. The deployment workflow never regenerates the recipe; it names the run uniquely and gates that exact run.
+
+To generate broader synthetic coverage from instructions instead:
 
 ```powershell
 azd ai agent eval generate `
-  --gen-instruction "Advise teams on Microsoft Foundry agent architecture and operations." `
+  --gen-instruction "Help platform teams design and govern GitHub Copilot-built agents on Microsoft Foundry." `
   --max-samples 25 `
   --no-wait `
   --no-prompt
