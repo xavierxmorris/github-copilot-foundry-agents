@@ -1,0 +1,72 @@
+[
+  {
+    "id": "customer-support",
+    "aliases": ["support", "service-desk", "help-desk"],
+    "summary": "Answer customer questions, retrieve account or product context, and escalate risky actions.",
+    "starting_point": "Prompt agent for managed tools; hosted agent when custom business logic or protocols are required.",
+    "recommended_protocol": "responses",
+    "tools": ["file search", "Azure AI Search", "function calling", "MCP"],
+    "evaluators": ["task adherence", "relevance", "groundedness", "indirect attack"],
+    "production_notes": "Require approval for refunds, account changes, or other side effects."
+  },
+  {
+    "id": "enterprise-knowledge",
+    "aliases": ["rag", "knowledge", "knowledge-assistant"],
+    "summary": "Ground answers in governed enterprise documents and data sources.",
+    "starting_point": "Prompt agent or hosted agent with Azure AI Search, file search, or a Foundry Toolbox.",
+    "recommended_protocol": "responses",
+    "tools": ["Azure AI Search", "file search", "MCP", "Foundry Toolbox"],
+    "evaluators": ["groundedness", "retrieval", "relevance", "citation quality"],
+    "production_notes": "Apply document-level authorization and evaluate retrieval separately from generation."
+  },
+  {
+    "id": "action-automation",
+    "aliases": ["automation", "workflow", "actions"],
+    "summary": "Call APIs or internal systems to complete multi-step business tasks.",
+    "starting_point": "Hosted agent with typed function tools, OpenAPI tools, MCP, or a toolbox.",
+    "recommended_protocol": "responses",
+    "tools": ["function calling", "OpenAPI", "MCP", "Foundry Toolbox"],
+    "evaluators": ["tool call accuracy", "task adherence", "intent resolution", "safety"],
+    "production_notes": "Separate read and write tools, use least privilege, and require approval for irreversible actions."
+  },
+  {
+    "id": "data-analysis",
+    "aliases": ["analytics", "analysis", "code-interpreter"],
+    "summary": "Analyze files or datasets, calculate metrics, and produce structured findings.",
+    "starting_point": "Prompt agent with Code Interpreter for managed analysis; hosted agent for custom libraries or pipelines.",
+    "recommended_protocol": "responses",
+    "tools": ["Code Interpreter", "file search", "function calling"],
+    "evaluators": ["task adherence", "numeric correctness", "relevance", "safety"],
+    "production_notes": "Constrain file types and sizes, validate calculations, and avoid exposing sensitive raw data."
+  },
+  {
+    "id": "realtime-research",
+    "aliases": ["research", "web-search", "current-information"],
+    "summary": "Research current public information and return source-backed answers.",
+    "starting_point": "Prompt or hosted agent with web search and explicit citation requirements.",
+    "recommended_protocol": "responses",
+    "tools": ["web search", "MCP"],
+    "evaluators": ["citation quality", "relevance", "task adherence", "safety"],
+    "production_notes": "Account for evaluator knowledge cutoffs and score sourced behavior rather than memorized facts."
+  },
+  {
+    "id": "multi-agent-orchestration",
+    "aliases": ["multi-agent", "orchestration", "a2a"],
+    "summary": "Delegate specialized work across agents while preserving clear ownership and traceability.",
+    "starting_point": "Use a hosted orchestrator only when one agent with tools is no longer sufficient.",
+    "recommended_protocol": "responses",
+    "tools": ["Agent-to-Agent", "MCP", "function calling"],
+    "evaluators": ["task completion", "handoff accuracy", "latency", "cost"],
+    "production_notes": "Avoid unnecessary agent fan-out; define timeouts, budgets, and deterministic handoff contracts."
+  },
+  {
+    "id": "event-processing",
+    "aliases": ["webhook", "event", "batch-processing"],
+    "summary": "Accept a custom event payload, process it, and return a domain-specific response.",
+    "starting_point": "Hosted agent using the Invocations protocol.",
+    "recommended_protocol": "invocations",
+    "tools": ["function calling", "OpenAPI", "MCP"],
+    "evaluators": ["schema compliance", "task completion", "latency", "error handling"],
+    "production_notes": "Publish and validate the request schema; do not guess an Invocations payload."
+  }
+]

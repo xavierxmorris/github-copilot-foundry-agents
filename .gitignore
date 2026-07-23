@@ -1,0 +1,25 @@
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.venv/
+venv/
+
+# Local configuration and credentials
+.env
+.env.*
+!.env.example
+.azure/
+
+# Foundry-generated local artifacts
+.foundry/results/
+.foundry/datasets/*/
+eval.generated.yaml
+eval.ci.yaml
+
+# Editors and operating systems
+.idea/
+.vscode/settings.json
+.DS_Store
+Thumbs.db

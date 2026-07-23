@@ -1,0 +1,11 @@
+name: foundry-advisor-smoke
+agent:
+  name: foundry-advisor
+  kind: hosted
+dataset:
+  local_uri: ./evals/seed.jsonl
+evaluators:
+  - builtin.task_adherence
+  - builtin.relevance
+options:
+  eval_model: gpt-5.4-mini

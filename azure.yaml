@@ -1,0 +1,58 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/Azure/azure-dev/main/schemas/v1.0/azure.yaml.json
+
+requiredVersions:
+  extensions:
+    azure.ai.agents: ">=1.0.0-beta.4"
+
+name: github-copilot-foundry-agents
+
+services:
+  ai-project:
+    host: azure.ai.project
+    deployments:
+      - name: gpt-5.4-mini
+        model:
+          format: OpenAI
+          name: gpt-5.4-mini
+          version: "2026-03-17"
+        sku:
+          name: GlobalStandard
+          capacity: 10
+
+  foundry-advisor:
+    host: azure.ai.agent
+    project: src/foundry-advisor
+    language: python
+    codeConfiguration:
+      runtime: python_3_13
+      entryPoint:
+        - python
+        - main.py
+      dependencyResolution: remote_build
+    uses:
+      - ai-project
+    kind: hosted
+    name: foundry-advisor
+    displayName: Foundry Solution Advisor
+    description: >
+      A reference hosted agent that recommends Microsoft Foundry agent patterns,
+      tools, evaluation approaches, and production-readiness practices.
+    metadata:
+      tags:
+        - GitHub Copilot
+        - Microsoft Foundry
+        - Agent Framework
+        - Responses Protocol
+        - Function Tools
+    protocols:
+      - protocol: responses
+        version: 2.0.0
+    env:
+      AZURE_AI_MODEL_DEPLOYMENT_NAME: ${AZURE_AI_MODEL_DEPLOYMENT_NAME}
+    container:
+      resources:
+        cpu: "0.5"
+        memory: 1Gi
+
+infra:
+  provider: microsoft.foundry

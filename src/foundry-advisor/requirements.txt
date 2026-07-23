@@ -1,0 +1,8 @@
+agent-framework-foundry==1.10.2
+agent-framework-foundry-hosting==1.0.0b260721
+azure-identity==1.25.3
+pydantic==2.13.4
+python-dotenv==1.2.2
+
+# Enables local debugging with the Microsoft Foundry Toolkit for VS Code.
+debugpy==1.8.21

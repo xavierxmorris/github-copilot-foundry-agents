@@ -1,0 +1,5 @@
+-r src/foundry-advisor/requirements.txt
+
+PyYAML==6.0.3
+pytest==9.1.1
+ruff==0.15.22
